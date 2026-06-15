@@ -2,6 +2,7 @@
 #include <string>
 #include <queue>
 #include <vector>
+#include <unordered_set>
 
 using namespace std;
 
@@ -34,6 +35,7 @@ class OrderBook {
     priority_queue<Order, vector<Order>, askComparison> asks;
     string name;
     int nextID;
+    unordered_set<int> cancelledOrders;
 
     OrderBook(string x){
         name = x;
@@ -52,6 +54,10 @@ class OrderBook {
                     break;
                 }
                 Order top = asks.top() ;
+                if (cancelledOrders.count(top.id)){
+                    asks.pop();
+                    continue;
+                }
                 if (top.price <= order.price and order.quantity != 0) {
                     asks.pop();
                     if (top.quantity < order.quantity){
@@ -77,6 +83,10 @@ class OrderBook {
                 break; 
                 }
                 Order top = bids.top();
+                if (cancelledOrders.count(top.id)) {
+                    asks.pop();
+                    continue;
+                }
                 if (top.price >= order.price and order.quantity != 0) {
                     bids.pop();
                     if (top.quantity == order.quantity) {
@@ -116,6 +126,10 @@ class OrderBook {
             cout << "ID "<< curr.id << ". Price: "<< curr.price << ". Quantity: " << curr.quantity << ". Timestamp: "<< curr.timestamp << endl;
             temp2.pop();
         }
+    }
+
+    void cancelOrder(int ID){
+        cancelledOrders.insert(ID);
     }
 };
 
